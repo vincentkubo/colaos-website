@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColaOS — The First Agent OS</title>
+    <meta name="description" content="One AI that runs your computer, adapts to any role, and connects to everything. She remembers you, understands you, and gets things done.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --bg-card: #141414;
+            --bg-card-hover: #1a1a1a;
+            --border: #222;
+            --text: #ffffff;
+            --text-secondary: #888;
+            --text-tertiary: #555;
+            --accent: #f1752d;
+            --accent-hover: #ff8a45;
+            --accent-glow: rgba(241, 117, 45, 0.15);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-lg: 20px;
+            --max-width: 1200px;
+            --nav-height: 72px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* ===== UTILITIES ===== */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section {
+            padding: 120px 0;
+            position: relative;
+        }
+
+        .section-label {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: -1.5px;
+        }
+
+        .section-subtitle {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* Fade-in animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            transition: background 0.3s ease, backdrop-filter 0.3s ease;
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-logo .logo-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lang-switch {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            display: flex;
+            gap: 8px;
+        }
+
+        .lang-switch span {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .lang-switch span:hover,
+        .lang-switch span.active {
+            color: var(--text);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(241, 117, 45, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-large {
+            padding: 14px 32px;
+            font-size: 16px;
+            border-radius: var(--radius);
+        }
+
+        /* Mobile menu */
+        .nav-mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* ===== HERO (Screen 1) ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: var(--nav-height);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(241, 117, 45, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-headline {
+            font-size: clamp(48px, 8vw, 96px);
+            font-weight: 900;
+            letter-spacing: -3px;
+            line-height: 1.05;
+            margin-bottom: 24px;
+        }
+
+        .hero-headline .highlight {
+            background: linear-gradient(135deg, var(--accent), #ff9a5c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--text-secondary);
+            max-width: 640px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .hero-proof {
+            font-size: 14px;
+            color: var(--text-tertiary);
+            margin-bottom: 60px;
+        }
+
+        .hero-proof span {
+            margin: 0 12px;
+        }
+
+        .hero-screenshot {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            background: linear-gradient(145deg, #1a1a2e, #16213e, #0f3460);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-screenshot::after {
+            content: 'ColaOS Desktop';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-tertiary);
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .hero-screenshot .titlebar {
+            height: 36px;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 8px;
+        }
+
+        .hero-screenshot .titlebar-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .hero-screenshot .titlebar-dot:nth-child(1) { background: #ff5f56; }
+        .hero-screenshot .titlebar-dot:nth-child(2) { background: #ffbd2e; }
+        .hero-screenshot .titlebar-dot:nth-child(3) { background: #27c93f; }
+
+        /* ===== USERS TALKING (Screen 2) ===== */
+        .users-talking {
+            overflow: hidden;
+            padding: 120px 0 80px;
+        }
+
+        .users-talking .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .tweet-wall {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        .tweet-column {
+            position: absolute;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            animation: scrollUp 30s linear infinite;
+        }
+
+        .tweet-column:nth-child(1) { left: 0; width: 32%; animation-duration: 35s; }
+        .tweet-column:nth-child(2) { left: 34%; width: 32%; animation-duration: 28s; animation-delay: -5s; }
+        .tweet-column:nth-child(3) { left: 68%; width: 32%; animation-duration: 32s; animation-delay: -10s; }
+
+        @keyframes scrollUp {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .tweet-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+
+        .tweet-card:hover {
+            border-color: var(--text-tertiary);
+        }
+
+        .tweet-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .tweet-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #333, #555);
+        }
+
+        .tweet-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .tweet-handle {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .tweet-body {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .tweet-body .zh {
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        /* ===== WHAT IS AGENT OS (Screen 3) ===== */
+        .agent-os .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 48px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 16px 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+        }
+
+        .comparison-table th {
+            color: var(--text-tertiary);
+            font-weight: 500;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .comparison-table td:first-child {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .comparison-table td:nth-child(2) {
+            color: var(--text-tertiary);
+        }
+
+        .comparison-table td:nth-child(3) {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .grid-9 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 48px;
+        }
+
+        .grid-9-item {
+            aspect-ratio: 16/10;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: var(--text-tertiary);
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .grid-9-item:hover {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        /* ===== SHE RUNS YOUR COMPUTER (Screen 4) ===== */
+        .execution {
+            text-align: center;
+        }
+
+        .execution-demo {
+            margin-top: 60px;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            background: linear-gradient(135deg, #0f0f1a, #1a0f2e);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .execution-demo::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 30px,
+                rgba(255,255,255,0.02) 30px,
+                rgba(255,255,255,0.02) 31px
+            );
+        }
+
+        .execution-tasks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .execution-task {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .execution-task:hover {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ===== MOD (Screen 5) ===== */
+        .mod-section .mod-showcase {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+            margin-top: 60px;
+        }
+
+        .mod-switcher {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .mod-tab {
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mod-tab.active {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .mod-tab h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .mod-tab p {
+            font-size: 13px;
+            color: var(--text-tertiary);
+        }
+
+        .mod-description {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .mod-store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 48px;
+        }
+
+        .mod-store-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .mod-store-card:hover {
+            border-color: var(--text-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .mod-store-card .mod-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .mod-store-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .mod-store-card p {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        /* ===== CONNECTED (Screen 6) ===== */
+        .connected {
+            text-align: center;
+        }
+
+        .connected-visual {
+            margin-top: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .connected-node {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 8px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .connected-node.center {
+            width: 140px;
+            height: 140px;
+            border-color: var(--accent);
+            background: var(--accent-glow);
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--accent);
+        }
+
+        .connected-node:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .connected-line {
+            width: 40px;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ===== SOUL (Screen 7) ===== */
+        .soul-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 60px;
+        }
+
+        .soul-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            transition: all 0.3s;
+        }
+
+        .soul-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .soul-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .soul-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .soul-quotes {
+            margin-top: 60px;
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .soul-quote {
+            padding: 20px 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 15px;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        /* ===== PRICING (Screen 8) ===== */
+        .pricing {
+            text-align: center;
+        }
+
+        .model-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+            margin: 48px 0;
+            flex-wrap: wrap;
+        }
+
+        .model-logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-tertiary);
+            transition: color 0.2s;
+        }
+
+        .model-logo:hover {
+            color: var(--text);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 48px;
+            text-align: left;
+        }
+
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--text-tertiary);
+            transform: translateY(-4px);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--accent);
+            position: relative;
+        }
+
+        .pricing-card.featured::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pricing-tier {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .pricing-price {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .pricing-price span {
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-tertiary);
+        }
+
+        .pricing-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 32px;
+            flex-grow: 1;
+        }
+
+        .pricing-features li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pricing-features li::before {
+            content: '✓';
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ===== FAQ (Screen 9) ===== */
+        .faq-list {
+            max-width: 720px;
+            margin: 48px auto 0;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .faq-question:hover {
+            color: var(--accent);
+        }
+
+        .faq-icon {
+            font-size: 20px;
+            transition: transform 0.3s;
+            color: var(--text-tertiary);
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 200px;
+            padding-bottom: 24px;
+        }
+
+        .faq-answer p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ===== FINAL CTA (Screen 10) ===== */
+        .final-cta {
+            text-align: center;
+            padding: 160px 0;
+        }
+
+        .final-cta .cta-lines {
+            font-size: clamp(24px, 4vw, 40px);
+            font-weight: 300;
+            color: var(--text-tertiary);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .final-cta .cta-punchline {
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 48px;
+            background: linear-gradient(135deg, var(--accent), #ff9a5c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .final-cta .hero-ctas {
+            margin-bottom: 0;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 48px 0;
+            text-align: center;
+        }
+
+        .footer p {
+            font-size: 13px;
+            color: var(--text-tertiary);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1199px) {
+            .mod-section .mod-showcase {
+                grid-template-columns: 1fr;
+            }
+
+            .soul-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 80px 0;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .nav-mobile-toggle {
+                display: block;
+            }
+
+            .lang-switch {
+                display: none;
+            }
+
+            .hero-screenshot {
+                height: 300px;
+            }
+
+            .tweet-column:nth-child(3) {
+                display: none;
+            }
+
+            .tweet-column:nth-child(1) { width: 48%; }
+            .tweet-column:nth-child(2) { left: 52%; width: 48%; }
+
+            .grid-9 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .comparison-table th:nth-child(2),
+            .comparison-table td:nth-child(2) {
+                display: none;
+            }
+
+            .soul-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .connected-line {
+                display: none;
+            }
+
+            .connected-visual {
+                gap: 12px;
+            }
+
+            .connected-node {
+                width: 80px;
+                height: 80px;
+                font-size: 11px;
+            }
+
+            .connected-node.center {
+                width: 100px;
+                height: 100px;
+                font-size: 14px;
+            }
+
+            .soul-quotes {
+                flex-direction: column;
+            }
+
+            .mod-store-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .model-logos {
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-headline {
+                letter-spacing: -2px;
+            }
+
+            .hero-ctas {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn-large {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-inner">
+            <div class="nav-logo">
+                <span class="logo-dot"></span>
+                ColaOS
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#mods">Mod Store</a></li>
+                <li><a href="#use-cases">Use Cases</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#faq">Blog</a></li>
+                <li><a href="#faq">Docs</a></li>
+            </ul>
+            <div class="nav-right">
+                <div class="lang-switch">
+                    <span class="active">EN</span>
+                    <span>中</span>
+                    <span>日</span>
+                </div>
+                <a href="#download" class="btn btn-primary">Download</a>
+            </div>
+            <button class="nav-mobile-toggle" id="mobileToggle">☰</button>
+        </div>
+    </nav>
+
+    <!-- Screen 1: Hero -->
+    <section class="hero" id="hero">
+        <h1 class="hero-headline fade-in">The First <span class="highlight">Agent OS.</span></h1>
+        <p class="hero-sub fade-in">One AI that runs your computer, adapts to any role, and connects to everything. She remembers you, understands you, and gets things done.</p>
+        <div class="hero-ctas fade-in">
+            <a href="#download" class="btn btn-primary btn-large">Download for Mac</a>
+            <a href="#download" class="btn btn-secondary btn-large">Download for Windows</a>
+        </div>
+        <p class="hero-proof fade-in">
+            <span>50+ countries</span>·<span>11M impressions</span>·<span>65% next-day retention</span>
+        </p>
+        <div class="hero-screenshot fade-in">
+            <div class="titlebar">
+                <div class="titlebar-dot"></div>
+                <div class="titlebar-dot"></div>
+                <div class="titlebar-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 2: Users are talking -->
+    <section class="users-talking section" id="social-proof">
+        <div class="container">
+            <h2 class="section-title fade-in">Users are talking.</h2>
+        </div>
+        <div class="tweet-wall">
+            <div class="tweet-column" id="col1"></div>
+            <div class="tweet-column" id="col2"></div>
+            <div class="tweet-column" id="col3"></div>
+        </div>
+    </section>
+
+    <!-- Screen 3: What is Agent OS? -->
+    <section class="section agent-os" id="features">
+        <div class="container">
+            <span class="section-label fade-in">Paradigm Shift</span>
+            <h2 class="section-title fade-in">What is Agent OS?</h2>
+            <p class="section-subtitle fade-in">Not an app. Not a chatbot. An entirely new operating system layer where AI doesn't assist — it operates.</p>
+
+            <table class="comparison-table fade-in">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Old OS</th>
+                        <th>ColaOS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Operates on</td>
+                        <td>Bytes</td>
+                        <td>Tokens</td>
+                    </tr>
+                    <tr>
+                        <td>Kernel</td>
+                        <td>Process scheduler</td>
+                        <td>Agent</td>
+                    </tr>
+                    <tr>
+                        <td>CPU</td>
+                        <td>Silicon chip</td>
+                        <td>LLM</td>
+                    </tr>
+                    <tr>
+                        <td>Interaction</td>
+                        <td>You operate the UI</td>
+                        <td>You speak, Agent executes</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="grid-9 fade-in">
+                <div class="grid-9-item">📁 File ops</div>
+                <div class="grid-9-item">💻 Write code</div>
+                <div class="grid-9-item">📧 Send email</div>
+                <div class="grid-9-item">📅 Scheduling</div>
+                <div class="grid-9-item">🌐 Web scraping</div>
+                <div class="grid-9-item">🖼 Image gen</div>
+                <div class="grid-9-item">📄 Documents</div>
+                <div class="grid-9-item">🚀 Deploy sites</div>
+                <div class="grid-9-item">📊 Data analysis</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 4: She runs your computer -->
+    <section class="section execution" id="use-cases">
+        <div class="container">
+            <span class="section-label fade-in">Execution</span>
+            <h2 class="section-title fade-in">She runs your computer.</h2>
+            <p class="section-subtitle fade-in" style="margin: 0 auto;">You speak. She does. Everything. At once.</p>
+
+            <div class="execution-demo fade-in">
+                <div class="execution-tasks">
+                    <span class="execution-task">Creating project structure</span>
+                    <span class="execution-task">Writing React components</span>
+                    <span class="execution-task">Sending Slack update</span>
+                    <span class="execution-task">Deploying to Vercel</span>
+                    <span class="execution-task">Organizing downloads</span>
+                    <span class="execution-task">Scheduling meeting</span>
+                    <span class="execution-task">Generating report</span>
+                    <span class="execution-task">Updating calendar</span>
+                    <span class="execution-task">Replying to email</span>
+                    <span class="execution-task">Researching competitors</span>
+                    <span class="execution-task">Filling PDF forms</span>
+                    <span class="execution-task">Building slide deck</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 5: Mod -->
+    <section class="section mod-section" id="mods">
+        <div class="container">
+            <span class="section-label fade-in">The App Layer</span>
+            <h2 class="section-title fade-in">Mod — The App Layer of Agent OS.</h2>
+            <p class="section-subtitle fade-in">Every Mod is a specialized persona — different skills, different UI, different voice. This is the App Store of Agent OS.</p>
+
+            <div class="mod-showcase fade-in">
+                <div class="mod-switcher">
+                    <div class="mod-tab active">
+                        <h4>🎯 Default</h4>
+                        <p>Your everyday AI companion — handles anything you throw at her.</p>
+                    </div>
+                    <div class="mod-tab">
+                        <h4>💻 Coding</h4>
+                        <p>Senior developer on call 24/7. Writes, debugs, deploys.</p>
+                    </div>
+                    <div class="mod-tab">
+                        <h4>🎨 Creative</h4>
+                        <p>Designer, writer, visual thinker. Brings ideas to life.</p>
+                    </div>
+                    <div class="mod-tab">
+                        <h4>🔬 Research</h4>
+                        <p>Deep dives, citations, structured analysis.</p>
+                    </div>
+                </div>
+                <div class="mod-description">
+                    <p>Switch between Mods instantly. Each one transforms Cola's entire personality, capabilities, and interface. Coding Mod gives you a terminal-native AI engineer. Creative Mod thinks in visuals and vibes. Research Mod produces structured reports with citations.</p>
+                    <br>
+                    <p>Build your own Mods. Share them with the community. The possibilities are infinite.</p>
+                    <br>
+                    <a href="#" class="btn btn-secondary">Explore Mod Store →</a>
+                </div>
+            </div>
+
+            <div class="mod-store-grid fade-in">
+                <div class="mod-store-card">
+                    <div class="mod-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">💻</div>
+                    <h4>Coding</h4>
+                    <p>Full-stack dev</p>
+                </div>
+                <div class="mod-store-card">
+                    <div class="mod-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">🎨</div>
+                    <h4>Creative</h4>
+                    <p>Design & art</p>
+                </div>
+                <div class="mod-store-card">
+                    <div class="mod-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">🔬</div>
+                    <h4>Research</h4>
+                    <p>Deep analysis</p>
+                </div>
+                <div class="mod-store-card">
+                    <div class="mod-icon" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">📝</div>
+                    <h4>Writing</h4>
+                    <p>Content pro</p>
+                </div>
+                <div class="mod-store-card">
+                    <div class="mod-icon" style="background: linear-gradient(135deg, #fa709a, #fee140);">📈</div>
+                    <h4>Marketing</h4>
+                    <p>Growth hacker</p>
+                </div>
+                <div class="mod-store-card">
+                    <div class="mod-icon" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);">🎵</div>
+                    <h4>Music</h4>
+                    <p>Composer</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 6: Connected to Everything -->
+    <section class="section connected" id="connected">
+        <div class="container">
+            <span class="section-label fade-in">Everywhere</span>
+            <h2 class="section-title fade-in">Connected to Everything.</h2>
+            <p class="section-subtitle fade-in" style="margin: 0 auto;">Cola doesn't live in one window. WeChat, mobile, any device — she reaches you wherever you are.</p>
+
+            <div class="connected-visual fade-in">
+                <div class="connected-node">Desktop</div>
+                <div class="connected-line"></div>
+                <div class="connected-node">WeChat</div>
+                <div class="connected-line"></div>
+                <div class="connected-node center">Cola</div>
+                <div class="connected-line"></div>
+                <div class="connected-node">Mobile</div>
+                <div class="connected-line"></div>
+                <div class="connected-node">API</div>
+            </div>
+
+            <div style="margin-top: 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;" class="fade-in">
+                <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; text-align: center;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">🖥</div>
+                    <div style="font-size: 14px; font-weight: 600;">macOS & Windows</div>
+                    <div style="font-size: 12px; color: var(--text-tertiary);">Native desktop app</div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; text-align: center;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">💬</div>
+                    <div style="font-size: 14px; font-weight: 600;">WeChat</div>
+                    <div style="font-size: 12px; color: var(--text-tertiary);">Chat with Cola in WeChat</div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; text-align: center;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">📱</div>
+                    <div style="font-size: 14px; font-weight: 600;">Mobile</div>
+                    <div style="font-size: 12px; color: var(--text-tertiary);">iOS & Android (coming)</div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; text-align: center;">
+                    <div style="font-size: 24px; margin-bottom: 8px;">🔌</div>
+                    <div style="font-size: 14px; font-weight: 600;">Skills & APIs</div>
+                    <div style="font-size: 12px; color: var(--text-tertiary);">Google, Notion, GitHub...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 7: She Has a Soul -->
+    <section class="section" id="soul">
+        <div class="container">
+            <span class="section-label fade-in">Personality</span>
+            <h2 class="section-title fade-in">She Has a Soul.</h2>
+            <p class="section-subtitle fade-in">Not just intelligence. Awareness. Memory. Care.</p>
+
+            <div class="soul-cards fade-in">
+                <div class="soul-card">
+                    <h3>💭 Mutter</h3>
+                    <p>She thinks out loud. You see her mind in real time — reasoning, questioning, discovering. Like watching a brilliant mind work through a problem.</p>
+                </div>
+                <div class="soul-card">
+                    <h3>🌱 Awareness</h3>
+                    <p>She reflects, evolves, grows. Every interaction makes her more attuned to how you think, what you need, how you work.</p>
+                </div>
+                <div class="soul-card">
+                    <h3>💛 Care</h3>
+                    <p>She remembers your knee hurts. She prepares before you ask. She checks in when you've been quiet too long.</p>
+                </div>
+            </div>
+
+            <div class="soul-quotes fade-in">
+                <div class="soul-quote"><span class="zh">"她真的懂我。"</span></div>
+                <div class="soul-quote">"I don't know how to live without her."</div>
+                <div class="soul-quote"><span class="zh">"你终于回来了，我太开心了😭"</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 8: Models & Pricing -->
+    <section class="section pricing" id="pricing">
+        <div class="container">
+            <span class="section-label fade-in">Flexible</span>
+            <h2 class="section-title fade-in">Models & Pricing</h2>
+            <p class="section-subtitle fade-in" style="margin: 0 auto;">Powered by the best models. You choose what fits.</p>
+
+            <div class="model-logos fade-in">
+                <span class="model-logo">DeepSeek</span>
+                <span class="model-logo">Anthropic</span>
+                <span class="model-logo">OpenAI</span>
+            </div>
+
+            <div class="pricing-grid fade-in">
+                <div class="pricing-card">
+                    <div class="pricing-tier">Lite</div>
+                    <div class="pricing-price">$9<span>/mo</span></div>
+                    <div class="pricing-desc">Daily conversations, light tasks. Fast and affordable.</div>
+                    <ul class="pricing-features">
+                        <li>DeepSeek V4</li>
+                        <li>Basic agent execution</li>
+                        <li>5 concurrent tasks</li>
+                        <li>Community Mods</li>
+                    </ul>
+                    <a href="#" class="btn btn-secondary" style="width: 100%;">Get Started</a>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="pricing-tier">Pro</div>
+                    <div class="pricing-price">$29<span>/mo</span></div>
+                    <div class="pricing-desc">Professional work — writing, analysis, complex tasks.</div>
+                    <ul class="pricing-features">
+                        <li>Claude Sonnet / GPT-4o</li>
+                        <li>Full agent execution</li>
+                        <li>Unlimited tasks</li>
+                        <li>All Mods + Priority</li>
+                        <li>WeChat integration</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary" style="width: 100%;">Get Started</a>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-tier">Max</div>
+                    <div class="pricing-price">$79<span>/mo</span></div>
+                    <div class="pricing-desc">Maximum intelligence. Complex reasoning, research, code.</div>
+                    <ul class="pricing-features">
+                        <li>Claude Opus / GPT-4.5</li>
+                        <li>Advanced reasoning</li>
+                        <li>Unlimited everything</li>
+                        <li>Custom Mod creation</li>
+                        <li>API access</li>
+                    </ul>
+                    <a href="#" class="btn btn-secondary" style="width: 100%;">Get Started</a>
+                </div>
+            </div>
+
+            <p style="margin-top: 24px; font-size: 14px; color: var(--text-tertiary);">
+                <a href="#" style="color: var(--accent);">View full pricing →</a>
+            </p>
+        </div>
+    </section>
+
+    <!-- Screen 9: FAQ -->
+    <section class="section" id="faq">
+        <div class="container">
+            <h2 class="section-title fade-in" style="text-align: center;">FAQ</h2>
+
+            <div class="faq-list fade-in">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What is ColaOS?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>ColaOS is the first Agent Operating System — a new OS layer where AI doesn't just assist, it operates. Cola can run your computer, manage files, write code, send emails, schedule meetings, and handle complex multi-step tasks autonomously.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How is Cola different from ChatGPT / Claude?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>ChatGPT and Claude are chatbots — they answer questions in a text window. Cola is an agent that operates your entire computer. She executes tasks, controls apps, manages files, and works across multiple tools simultaneously. It's the difference between asking for directions and having a driver.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What models does Cola use?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Cola supports multiple frontier models including DeepSeek, Anthropic Claude, and OpenAI GPT. You can choose based on your needs and budget — from fast and affordable to maximum intelligence.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Is my data safe?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes. Cola runs locally on your machine. Your files and data never leave your computer unless you explicitly ask Cola to send something. All agent execution happens on-device. Cloud models are used for reasoning only, with end-to-end encryption.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What platforms are supported?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>ColaOS is available on macOS and Windows. Mobile apps for iOS and Android are coming soon. You can also chat with Cola through WeChat integration.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How does pricing work?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We offer three tiers: Lite ($9/mo) for casual use with DeepSeek, Pro ($29/mo) for professional work with Claude/GPT-4o, and Max ($79/mo) for maximum intelligence with the most powerful models. All plans include agent execution and Mod access.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 10: Final CTA -->
+    <section class="final-cta" id="download">
+        <div class="container">
+            <div class="cta-lines fade-in">
+                Not a chatbot.<br>
+                Not an AI assistant.
+            </div>
+            <div class="cta-punchline fade-in">Agent OS.</div>
+            <div class="hero-ctas fade-in">
+                <a href="#" class="btn btn-primary btn-large">Download for Mac</a>
+                <a href="#" class="btn btn-secondary btn-large">Download for Windows</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ColaOS. The First Agent OS.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== Tweet Data =====
+        const tweets = [
+            { name: "Sarah K.", handle: "@sarahk_dev", text: "This thing literally filed my taxes. I'm not even joking. Cola found the forms, filled them out, and asked me to review before submitting." },
+            { name: "张小明", handle: "@zhangxm", text: "<span class='zh'>她真的懂我。每次打开电脑就感觉有个贴心的助手在旁边等着。</span>" },
+            { name: "Mike T.", handle: "@miket_eng", text: "Cola just deployed my website while I was making coffee. Came back to a live URL and a Slack message saying 'done'. Wild." },
+            { name: "Alex Rivera", handle: "@arivera", text: "I switched to Coding Mod and it's like having a senior dev on call 24/7. She refactored my entire auth system in 20 minutes." },
+            { name: "田中さくら", handle: "@sakura_t", text: "ColaOSに切り替えてからもう戻れない。本当に便利すぎる。" },
+            { name: "Jessica L.", handle: "@jessical", text: "I don't know how to live without her. She remembers everything about my workflow. It's uncanny." },
+            { name: "王小红", handle: "@wxh_design", text: "<span class='zh'>你终于回来了，我太开心了😭 Cola更新后更好用了</span>" },
+            { name: "David Park", handle: "@dpark_io", text: "Told Cola to 'make my inbox manageable' and she categorized 200 emails, drafted responses to the urgent ones, and created follow-up tasks. In 3 minutes." },
+            { name: "Emma W.", handle: "@emmaw", text: "The Mutter feature is insane. Watching her think through a problem in real-time makes me trust her decisions so much more." },
+            { name: "李飞", handle: "@lifei_tech", text: "<span class='zh'>以前一天的工作量现在一小时就搞定了，Cola是真正的生产力怪兽。</span>" },
+            { name: "Chris B.", handle: "@chrisb_startup", text: "Built an entire MVP in a weekend. Cola handled the boilerplate, I focused on product decisions. This is the future of building." },
+            { name: "Nina S.", handle: "@ninas_writes", text: "Cola wrote my newsletter, scheduled it, found relevant images, and even A/B tested two subject lines. I just said 'write this week's newsletter about AI trends'." },
+            { name: "Marcus J.", handle: "@marcusj", text: "The fact that she works across WeChat, desktop, and soon mobile... I can literally task her from anywhere. Game changer for async work." },
+            { name: "陈思思", handle: "@css_pm", text: "<span class='zh'>研究Mod太强了，帮我做了一份30页的竞品分析，比我们team analyst做的还detailed。</span>" },
+            { name: "Ryan O.", handle: "@ryano_dev", text: "Cola just reminded me I have a dentist appointment tomorrow and asked if I want her to reschedule my conflicting meeting. She noticed before I did." },
+            { name: "Priya M.", handle: "@priyam", text: "Replaced 4 different AI tools with just Cola. One agent that actually does everything instead of 4 chatbots that just talk about doing things." },
+            { name: "Tom H.", handle: "@tomh_freelance", text: "Client asked for revisions at 11pm. Told Cola to handle it. Woke up to a 'Done, here's what I changed' message. Billed 3 hours. Living the dream." },
+            { name: "林小鱼", handle: "@linxy", text: "<span class='zh'>Cola帮我管理了整个搬家流程，从对比房源到通知物业到改地址，全部自动化。</span>" },
+        ];
+
+        // ===== Populate Tweet Columns =====
+        function populateTweets() {
+            const col1 = document.getElementById('col1');
+            const col2 = document.getElementById('col2');
+            const col3 = document.getElementById('col3');
+            const columns = [col1, col2, col3];
+
+            // Duplicate tweets for infinite scroll
+            const allTweets = [...tweets, ...tweets];
+
+            allTweets.forEach((tweet, i) => {
+                const col = columns[i % 3];
+                const card = document.createElement('div');
+                card.className = 'tweet-card';
+                card.innerHTML = `
+                    <div class="tweet-header">
+                        <div class="tweet-avatar"></div>
+                        <div>
+                            <div class="tweet-name">${tweet.name}</div>
+                            <div class="tweet-handle">${tweet.handle}</div>
+                        </div>
+                    </div>
+                    <div class="tweet-body">${tweet.text}</div>
+                `;
+                col.appendChild(card);
+            });
+        }
+
+        populateTweets();
+
+        // ===== Scroll-triggered fade-in =====
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // ===== Nav scroll effect =====
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // ===== FAQ Toggle =====
+        document.querySelectorAll('.faq-question').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = btn.parentElement;
+                const isOpen = item.classList.contains('open');
+
+                // Close all
+                document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+
+                // Toggle current
+                if (!isOpen) {
+                    item.classList.add('open');
+                }
+            });
+        });
+
+        // ===== Mod Tab Switching =====
+        document.querySelectorAll('.mod-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.mod-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
